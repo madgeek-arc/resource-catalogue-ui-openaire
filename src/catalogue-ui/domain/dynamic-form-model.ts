@@ -27,6 +27,7 @@ export interface Dependent {
 
 export class TypeInfo {
   type: string;
+  /** A select field's options come as {id, label} objects; other fields' values (a step, a max length) are strings. */
   values: string[];
   vocabulary: string | null;
   multiplicity: boolean;

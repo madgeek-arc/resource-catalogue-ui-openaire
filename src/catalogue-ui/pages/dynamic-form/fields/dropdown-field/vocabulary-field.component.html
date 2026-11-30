@@ -16,11 +16,10 @@
 <div class="uk-margin-bottom uk-flex uk-flex-middle">
       <ng-select class="uk-width-9-10" [id]="fieldData().name" [formControlName]="i"
                  [class.uk-form-danger]="checkFormArrayValidity(fieldData().name, i, this.editMode())"
-                 [items]="dynamicVoc()?.length > 0 ? dynamicVoc() :
-                 fieldData().typeInfo.values ? fieldData().typeInfo.values : vocabularies()![vocabularyKey!]"
+                 [items]="items()"
                  (change)="updateBitSet(fieldData()); unsavedChangesPrompt()"
-                 bindLabel="name"
-                 bindValue="id"
+                 [bindLabel]="bindLabel()"
+                 [bindValue]="bindValue()"
                  clearAllText="Clear" />
       @if (fieldAsFormArray().length > 1) {
 <a
@@ -46,10 +45,9 @@
     <ng-select class="uk-width-9-10 uk-margin-small" [id]="fieldData().name" [formControlName]="fieldData().name"
                (change)="updateBitSet(fieldData()); unsavedChangesPrompt()"
                [class.uk-form-danger]="checkFormValidity()"
-               [items]="dynamicVoc()?.length > 0 ? dynamicVoc() :
-                 fieldData().typeInfo.values ? fieldData().typeInfo.values : vocabularies()![vocabularyKey!]"
-               bindLabel="name"
-               bindValue="id"
+               [items]="items()"
+               [bindLabel]="bindLabel()"
+               [bindValue]="bindValue()"
                clearAllText="Clear" />
     @if (fieldData().form.suggestion.text) {
 <div class="uk-margin-top">

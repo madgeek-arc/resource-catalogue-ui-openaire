@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject, input, output, DestroyRef, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, computed, inject, input, output, DestroyRef, signal } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {formFieldRefresher} from '../../../../shared/form-refresh';
 import {Field, HandleBitSet, vocabularyName, VocabularyLookup} from '../../../../domain/dynamic-form-model';
@@ -40,7 +40,31 @@ export class VocabularyFieldComponent implements OnInit {
   /** The options of a field that depends on another: the sub-vocabulary of the value picked there. */
   readonly dynamicVoc = signal<object[]>([]);
   /** Key of this field's options in `vocabularies`. */
-  vocabularyKey: string | null = null;
+  readonly vocabularyKey = computed(() => vocabularyName(this.fieldData().typeInfo));
+
+  /** The options: a dependent field's sub-vocabulary, else the model's own values, else the named vocabulary. */
+  readonly items = computed<unknown[]>(() => {
+    const dynamicVoc = this.dynamicVoc();
+    if (dynamicVoc.length > 0) {
+      return dynamicVoc;
+    }
+    const values = this.fieldData().typeInfo.values;
+    if (values?.length) {
+      return values;
+    }
+    const key = this.vocabularyKey();
+    return (key && this.vocabularies()?.[key]) || [];
+  });
+
+  /**
+   * The option property shown. Vocabularies have a name; a select field's values in the model are {id, label}. Plain
+   * string values need neither, as ng-select shows a primitive as it is.
+   */
+  readonly bindLabel = computed(() =>
+    this.fieldData().typeInfo.properties?.labelField || (this.optionHas('label') && !this.optionHas('name') ? 'label' : 'name'));
+
+  /** The option property stored in the form: the id, unless the model names another field. */
+  readonly bindValue = computed(() => this.fieldData().typeInfo.properties?.idField || 'id');
 
   ngOnInit() {
     const position = this.position();
@@ -51,7 +75,6 @@ export class VocabularyFieldComponent implements OnInit {
     }
     this.formControl = this.form.get(this.fieldData().name) as UntypedFormControl;
     this.refresh(this.formControl);
-    this.vocabularyKey = vocabularyName(this.fieldData().typeInfo);
 
     if(this.fieldData().name === 'resourceOrganisation' && this.route.snapshot.paramMap.get('providerId')!==null){
         this.form.get('resourceOrganisation')!.setValue(this.route.snapshot.paramMap.get('providerId'));
@@ -69,6 +92,12 @@ export class VocabularyFieldComponent implements OnInit {
     // console.log(this.vocabularies[this.fieldData().typeInfo.vocabulary]);
     // console.log(this.fieldData().name);
     // console.log(this.formControl);
+  }
+
+  /** Whether the first option is an object with the given property. */
+  private optionHas(property: string): boolean {
+    const first = this.items()[0];
+    return typeof first === 'object' && first !== null && property in first;
   }
 
   /** Handle Arrays --> **/
