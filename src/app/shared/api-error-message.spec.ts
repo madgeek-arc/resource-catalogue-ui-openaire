@@ -15,6 +15,11 @@ describe('saveErrorMessage', () => {
       .toBe('Name taken\nFor more information please provide the error code to the system administrators.\nError Code: t1');
   });
 
+  it('reads a JSON body that a text request got as a string', () => {
+    expect(saveErrorMessage(failure(409, JSON.stringify({title: 'Conflict', detail: 'Already invited'})))).toBe('Already invited');
+    expect(saveErrorMessage(failure(500, '{not json'))).toBe('{not json');
+  });
+
   it('shows a text body as it is', () => {
     expect(saveErrorMessage(failure(502, ' Bad gateway '))).toBe('Bad gateway');
   });

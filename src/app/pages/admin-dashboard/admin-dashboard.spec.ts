@@ -164,6 +164,30 @@ describe('admin dashboard', () => {
       expect(root.querySelector<HTMLInputElement>('input#email')!.value).toBe('');
     });
 
+    it('shows why creating an invitation failed, until the modal closes', async () => {
+      const {root, settle} = await open('/admin/providers');
+      userInfo.next({roles: ['ADMIN']});
+      await settle();
+      // The token request expects text, so the problem details arrive as a string.
+      invitation.mockReturnValue(throwError(() => new HttpErrorResponse({status: 409,
+        error: JSON.stringify({title: 'Conflict', status: 409, detail: 'An invitation for this email already exists'})})));
+      const email = root.querySelector<HTMLInputElement>('input#email')!;
+      email.value = 'ada@example.org';
+      email.dispatchEvent(new Event('input'));
+      await settle();
+
+      [...root.querySelectorAll('button')].find(button => button.textContent!.includes('Create invitation token'))!.click();
+      await settle();
+
+      const alert = () => root.querySelector('#invite-modal [role="alert"]');
+      expect(alert()!.textContent).toContain('An invitation for this email already exists');
+      expect(root.querySelector('#invite-modal pre.uk-text-break')).toBeNull();
+
+      root.querySelector<HTMLButtonElement>('#invite-modal .uk-modal-close-default')!.click();
+      await settle();
+      expect(alert()).toBeNull();
+    });
+
     it('says whether copying the invitation link worked, trying the old copy command when the clipboard refuses', async () => {
       const {fixture, root, settle} = await open('/admin/providers');
       userInfo.next({roles: ['ADMIN']});
