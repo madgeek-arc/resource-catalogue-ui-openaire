@@ -6,6 +6,7 @@ import {EmailService} from '../../services/email.service';
 @Component({
     selector: 'app-email-modal',
     templateUrl: './email-modal.component.html',
+    styleUrl: './email-modal.component.less',
     providers: [EmailService],
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule]
