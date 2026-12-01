@@ -174,6 +174,12 @@ export class ResourceService {
     return this.http.post(this.oa + `/services/bundles/${id}/${active ? 'activate' : 'deactivate'}`, {comment}, this.options);
   }
 
+  /** Lists the service on a channel ('oa', 'node') or takes it off; the API answers with its channels after. */
+  setServiceChannel(id: string, channel: string, listed: boolean): Observable<string[]> {
+    const url = this.oa + `/services/bundles/${id}/channels/${channel}`;
+    return listed ? this.http.put<string[]>(url, null, this.options) : this.http.delete<string[]>(url, this.options);
+  }
+
   deleteService(id: string) {
     return this.http.delete(this.oa + `/services/${id}`, this.options);
   }

@@ -19,6 +19,8 @@ export interface Bundle<T> extends Identifiable {
   status: BundleStatus;
   service: Service;
   datasource: Datasource;
+  /** channels: the APIs the record is listed on, today 'oa' (OpenAIRE) and 'node' (the Scholarly Commons Node). */
+  properties?: {channels?: string[]};
 }
 
 export interface LoggingInfo {

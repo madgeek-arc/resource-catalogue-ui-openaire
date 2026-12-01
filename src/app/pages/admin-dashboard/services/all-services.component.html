@@ -192,9 +192,19 @@
                           </a>
                         </li>
                       }
-                      @if (resourceInfo.status === 'pending' || resourceInfo.status === 'approved') {
-                        <li class="uk-nav-divider"></li>
+                      <!-- Only in resource-catalogue-ui-openaire (see .sync-exceptions): the channels it is listed on. -->
+                      @for (channel of channels; track channel.id) {
+                        <li>
+                          <a class="uk-flex uk-flex-middle" href="#" role="button" (click)="$event.preventDefault(); toggleChannel(resourceInfo, channel)">
+                            @if (listedOn(resourceInfo, channel)) {
+                              <span class="material-icons uk-margin-small-right" aria-hidden="true">playlist_remove</span>Remove from {{ channel.name }}
+                            } @else {
+                              <span class="material-icons uk-margin-small-right" aria-hidden="true">playlist_add</span>Add to {{ channel.name }}
+                            }
+                          </a>
+                        </li>
                       }
+                      <li class="uk-nav-divider"></li>
                       <li>
                         <a class="uk-flex uk-flex-middle uk-text-danger" href="#" role="button" (click)="$event.preventDefault(); showDeletionModal(resourceInfo)">
                           <span class="material-icons uk-margin-small-right" aria-hidden="true">delete</span>Delete
