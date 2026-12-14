@@ -50,7 +50,11 @@ const model = (): Model => Object.assign({} as Model, {
         field('7', 'summary', 'largeText', {values: ['100']})
       ]),
       group('contact', 'Contact', 2, [
-        field('5', 'contact', 'composite', {subFields: [field('6', 'email', 'email', {mandatory: true})]}),
+        field('5', 'contact', 'composite', {subFields: [
+          field('6', 'email', 'email', {mandatory: true}),
+          field('11', 'featured', 'bool'),
+          field('12', 'EOSCReady', 'bool', {mandatory: true})
+        ]}),
         field('8', 'lastUpdate', 'date')
       ]),
       group('policies', 'Policies', 3, [
@@ -123,6 +127,22 @@ describe('dynamic form', () => {
     fixture.detectChanges();
 
     expect(survey.form.get(['service', 'versionControl'])!.value).toBe(false);
+  });
+
+  it('shows yes/no sub-fields as checkboxes with their saved answers, which the user can change', async () => {
+    const {fixture, survey, input} = await open({answer: {service: {name: 'Argos', contact: {featured: true}}}});
+
+    expect(input('11').type).toBe('checkbox');
+    expect(input('11').checked).toBe(true);
+    expect(input('12').checked).toBe(false);
+    expect(survey.form.get(['service', 'contact', 'EOSCReady'])!.value).toBe(false);
+    // Unticked is an answer, so the mandatory one is valid without being ticked.
+    expect(survey.form.get(['service', 'contact', 'EOSCReady'])!.valid).toBe(true);
+
+    input('11').click();
+    fixture.detectChanges();
+
+    expect(survey.form.get(['service', 'contact', 'featured'])!.value).toBe(false);
   });
 
   it('applies the label style the model gives', async () => {

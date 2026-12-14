@@ -136,6 +136,9 @@ export class FormControlService implements OnInit{
         subGroup[subField.name] = subField.form.mandatory ?
           new UntypedFormArray([new UntypedFormControl(null, Validators.required)])
           : new UntypedFormArray([new UntypedFormControl(null)]);
+      } else if (subField.typeInfo.type === 'bool') {
+        // Unticked is an answer, so a checkbox starts unticked and is never required, as at the top level.
+        subGroup[subField.name] = new UntypedFormControl(false);
       } else if (subField.typeInfo.type === 'url') {
         subGroup[subField.name] = subField.form.mandatory ?
         new UntypedFormControl(null, [Validators.required, Validators.pattern(this.urlRegEx)])
@@ -165,6 +168,8 @@ export class FormControlService implements OnInit{
         : new UntypedFormControl('', Validators.pattern(this.urlRegEx));
     } else if (formField.typeInfo.type === 'composite' || formField.typeInfo.type === 'chooseOne') {
       return this.createCompositeField(formField);
+    } else if (formField.typeInfo.type === 'bool') {
+      return new UntypedFormControl(false);
     } else if (formField.typeInfo.type === 'email') {
       return new UntypedFormControl('', this.patternValidators(formField, emailRegEx));
     } else if (formField.typeInfo.type === 'phone') {
