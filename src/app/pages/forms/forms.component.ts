@@ -12,7 +12,7 @@ import {Observable, zip} from 'rxjs';
 import {Datasource, Provider, Service, Vocabulary} from '../../entities/eic-model';
 import {withoutEmptyRows} from './without-empty-rows';
 import {PremiumSortPipe} from '../../shared/pipes/premium-sort.pipe';
-import {saveErrorMessage} from '../../shared/api-error-message';
+import {apiErrorMessage, saveErrorMessage} from '../../shared/api-error-message';
 
 
 @Component({
@@ -86,7 +86,7 @@ export class FormsComponent implements OnInit{
               this.model.set(model);
               this.payloadAnswer.set({answer: {[this.sectionName]: next[0]}});
             },
-            error => {console.error(error);},
+            (error: HttpErrorResponse) => this.showLoadError(error),
             () => this.ready.set(true)
           );
         } else { // add new
@@ -101,7 +101,7 @@ export class FormsComponent implements OnInit{
               this.subVocabulariesMap.set(subVocabularies);
               this.model.set(next[0].results[0]);
             },
-            error => {console.error(error);},
+            (error: HttpErrorResponse) => this.showLoadError(error),
             () => this.ready.set(true)
           );
         }
@@ -210,6 +210,13 @@ export class FormsComponent implements OnInit{
   private showSaveError(error: HttpErrorResponse) {
     console.error(error);
     this.errorMessage.set(saveErrorMessage(error));
+    this.ready.set(true);
+  }
+
+  /** A failed load leaves no form to show: the page says why instead of loading forever. */
+  private showLoadError(error: HttpErrorResponse) {
+    console.error(error);
+    this.errorMessage.set(apiErrorMessage(error, 'Loading the form failed'));
     this.ready.set(true);
   }
 

@@ -158,6 +158,33 @@ describe('FormsComponent', () => {
     quiet.mockRestore();
   });
 
+  describe('when loading fails', () => {
+    // A 404 or 403 never gets here: the interceptor opens the Not Found or Forbidden page.
+    const alert = (root: HTMLElement) => root.querySelector('#formErrorAlert')?.textContent;
+
+    it('says why the provider could not be loaded, instead of loading forever', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      providers['getProviderById'].mockReturnValueOnce(throwError(() => new HttpErrorResponse({status: 500, error: {detail: 'The search index is unavailable'}})));
+      const {root, settle, name, loader} = await open('/provider/missing/update');
+      await settle();
+
+      expect(loader()).toBeNull();
+      expect(alert(root)).toContain('The search index is unavailable');
+      expect(name()).toBeNull();
+    });
+
+    it('says what failed when the server gives no reason', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const {root, settle, name, loader} = await open('/service/edit/argos');
+      services.error(new HttpErrorResponse({status: 500}));
+      await settle();
+
+      expect(loader()).toBeNull();
+      expect(alert(root)).toContain('Loading the form failed: the server answered with error 500.');
+      expect(name()).toBeNull();
+    });
+  });
+
   describe('for a provider', () => {
     const submit = async (page: Awaited<ReturnType<typeof open>>) => {
       [...page.root.querySelectorAll('button')].find(button => button.textContent!.trim() === 'Submit')!.click();
