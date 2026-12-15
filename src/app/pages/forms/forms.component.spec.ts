@@ -168,6 +168,18 @@ describe('FormsComponent', () => {
       page.name()!.dispatchEvent(new Event('input'));
     };
 
+    it('titles the page by what it does to a provider', async () => {
+      const title = (page: Awaited<ReturnType<typeof open>>) => page.root.querySelector('.pageTitle')!.textContent!.trim();
+      const edit = await open('/provider/openaire/update');
+      await edit.settle();
+      expect(title(edit)).toBe('Update Provider');
+      edit.fixture.destroy();
+
+      const add = await open('/provider/add');
+      await add.settle();
+      expect(title(add)).toBe('Add New Provider');
+    });
+
     it('edits the provider of the route, sending it back whole but without the rows left empty, then opens its dashboard', async () => {
       const page = await open('/provider/openaire/update');
       await page.settle();
